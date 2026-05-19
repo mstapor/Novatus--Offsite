@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Novatus &middot; Team Culture Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g50:#E1F5EE;--g100:#9FE1CB;--g200:#5DCAA5;--g400:#1D9E75;--g600:#0F6E56;--g800:#085041;
+  --p50:#EEEDFE;--p100:#CECBF6;--p400:#7F77DD;--p600:#534AB7;--p800:#3C3489;
+  --a50:#FAEEDA;--a400:#BA7517;--a800:#412402;
+  --c50:#FAECE7;--c400:#D85A30;--c800:#4A1B0C;
+  --gray50:#F5F4F0;--gray100:#EEECE7;--gray200:#D8D6CF;--gray400:#888780;--gray600:#5F5E5A;--gray800:#2C2C2A;
+  --white:#fff;--text:#1A1A18;--muted:#5F5E5A;--light:#888780;--border:#E2E0DA;
+  --r:10px;--rl:14px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--gray50);color:var(--text);min-height:100vh}
+.shell{max-width:800px;margin:0 auto;padding:0 1.25rem 4rem}
+
+.topbar{background:var(--gray800);padding:0 1.25rem;margin:0 -1.25rem 2.5rem;display:flex;align-items:center;justify-content:space-between;height:56px}
+.novatus-logo svg{height:22px;width:auto}
+.topbar-label{font-size:12px;color:rgba(255,255,255,0.4);letter-spacing:.04em}
+
+h1{font-family:'DM Serif Display',serif;font-size:30px;font-weight:400;line-height:1.2;margin-bottom:.5rem;letter-spacing:-.01em}
+h2{font-family:'DM Serif Display',serif;font-size:22px;font-weight:400;line-height:1.2;margin-bottom:.75rem}
+.subtitle{font-size:15px;color:var(--muted);line-height:1.6;margin-bottom:1.5rem}
+.section-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--light);margin-bottom:12px;margin-top:2rem}
+
+/* paste zone */
+.paste-zone{background:var(--white);border:2px dashed var(--border);border-radius:var(--rl);padding:1.5rem;margin-bottom:1rem;transition:border-color .2s}
+.paste-zone:focus-within{border-color:var(--g400)}
+.paste-zone textarea{width:100%;height:80px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);border:none;outline:none;resize:none;background:transparent;line-height:1.5}
+.paste-zone textarea::placeholder{color:var(--light)}
+.paste-actions{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.btn{padding:9px 20px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;border-radius:var(--r);cursor:pointer;transition:all .15s;border:1.5px solid var(--border);background:var(--white);color:var(--text)}
+.btn:hover{background:var(--gray100)}
+.btn-primary{background:var(--g400);border-color:var(--g400);color:white}
+.btn-primary:hover{background:var(--g600);border-color:var(--g600)}
+.btn-danger{background:var(--c50);border-color:var(--c400);color:var(--c800)}
+.btn-danger:hover{background:var(--c400);color:white}
+.paste-error{font-size:13px;color:var(--c400);margin-top:6px;display:none}
+
+/* participants list */
+.participant-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:.5rem}
+.participant-chip{display:flex;align-items:center;gap:6px;padding:5px 10px 5px 12px;background:var(--white);border:1px solid var(--border);border-radius:20px;font-size:12px;font-weight:500;color:var(--text)}
+.participant-chip button{background:none;border:none;cursor:pointer;color:var(--light);font-size:14px;line-height:1;padding:0;transition:color .15s}
+.participant-chip button:hover{color:var(--c400)}
+
+/* empty state */
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--light)}
+.empty-state .big{font-size:40px;margin-bottom:1rem}
+.empty-state p{font-size:14px;line-height:1.6}
+
+/* card */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--rl);padding:1.35rem;margin-bottom:1rem}
+
+/* avg bar */
+.avg-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.avg-label{font-size:13px;color:var(--text);width:185px;flex-shrink:0;font-weight:500;line-height:1.3}
+.avg-track{flex:1;height:10px;background:var(--gray100);border-radius:5px;overflow:hidden;position:relative}
+.avg-fill{height:100%;border-radius:5px;transition:width .8s ease}
+.avg-score{font-size:12px;font-weight:600;color:var(--muted);width:36px;text-align:right}
+.score-dots{display:flex;gap:3px;margin-top:4px;flex-wrap:wrap}
+.score-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* value frequency grid */
+.value-freq-grid{display:flex;flex-wrap:wrap;gap:8px}
+.val-freq-chip{padding:6px 12px;border-radius:20px;font-size:12px;font-weight:500;display:flex;align-items:center;gap:6px}
+.val-count{font-size:11px;font-weight:700;min-width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+
+/* tension summary */
+.tension-row{margin-bottom:14px}
+.tension-q{font-size:13px;font-weight:500;color:var(--text);margin-bottom:6px}
+.tension-bar-wrap{display:flex;align-items:center;gap:10px}
+.tension-track{flex:1;height:8px;background:var(--gray100);border-radius:4px;overflow:hidden;position:relative}
+.tension-fill{height:100%;border-radius:4px}
+.tension-avg-label{font-size:11px;color:var(--muted);width:60px;text-align:right;flex-shrink:0}
+.tension-poles{display:flex;justify-content:space-between;font-size:11px;color:var(--light);margin-top:4px}
+
+/* style grid */
+.style-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.style-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--gray50);border-radius:var(--r)}
+.style-bar-wrap{flex:1}
+.style-name{font-size:12px;color:var(--muted);margin-bottom:4px}
+.style-track{height:6px;background:var(--gray200);border-radius:3px;overflow:hidden}
+.style-fill{height:100%;background:var(--p400);border-radius:3px;transition:width .8s ease}
+.style-pct{font-size:11px;font-weight:600;color:var(--p600);width:28px;text-align:right}
+
+/* person cards */
+.person-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.person-card{background:var(--white);border:1px solid var(--border);border-radius:var(--rl);padding:1rem;cursor:pointer;transition:border-color .15s}
+.person-card:hover{border-color:var(--g400)}
+.person-name{font-size:14px;font-weight:500;margin-bottom:6px}
+.person-vals{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.mini-pill{font-size:11px;padding:2px 8px;border-radius:20px}
+.mp-p{background:var(--p50);color:var(--p800)}
+.mp-g{background:var(--g50);color:var(--g800)}
+.person-avg{font-size:12px;color:var(--muted)}
+
+/* highlight card */
+.highlight-card{border-radius:var(--rl);padding:1.25rem;margin-bottom:1rem}
+.hc-green{background:var(--g50);border:1px solid var(--g100)}
+.hc-amber{background:var(--a50);border:1px solid #EDD9A3}
+.hc-coral{background:var(--c50);border:1px solid #F5C4B3}
+.highlight-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.ht-green{color:var(--g800)}
+.ht-amber{color:var(--a800)}
+.ht-coral{color:var(--c800)}
+.highlight-body{font-size:13px;line-height:1.65}
+.hb-green{color:var(--g600)}
+.hb-amber{color:var(--a800)}
+.hb-coral{color:var(--c800)}
+
+.divider{height:1px;background:var(--border);margin:2rem 0}
+.pill{display:inline-block;font-size:12px;font-weight:500;padding:4px 12px;border-radius:20px;margin-right:5px;margin-bottom:5px}
+.pill-green{background:var(--g50);color:var(--g800)}
+.pill-purple{background:var(--p50);color:var(--p800)}
+.pill-amber{background:var(--a50);color:var(--a800)}
+.pill-gray{background:var(--gray100);color:var(--gray600)}
+
+@media(max-width:520px){.avg-label{width:130px;font-size:12px}.topbar-label{display:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<div class="topbar">
+  <div class="novatus-logo">
+    <svg viewBox="0 0 130 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M14 2 L26 16 L14 30 L2 16 Z" fill="#1D9E75"/>
+      <path d="M14 8 L20 16 L14 24 L8 16 Z" fill="#085041"/>
+      <text x="36" y="22.5" font-family="DM Sans,sans-serif" font-size="16" font-weight="500" fill="white" letter-spacing="0.5">NOVATUS</text>
+    </svg>
+  </div>
+  <div class="topbar-label">Leadership Offsite &middot; Team Dashboard</div>
+</div>
+
+<h1>Team culture<br>dashboard</h1>
+<p class="subtitle">Paste each leader's results code below to build the combined team picture. Results are processed in your browser &mdash; nothing is sent anywhere.</p>
+
+<!-- Paste zone -->
+<div class="paste-zone">
+  <textarea id="pasteInput" placeholder="Paste a leader's result code here (starts with NOVATUS_DIAG:)..."></textarea>
+  <div class="paste-actions">
+    <button class="btn btn-primary" id="addBtn">Add to dashboard</button>
+    <span id="participantCount" style="font-size:13px;color:var(--muted)">0 leaders added</span>
+  </div>
+  <div class="paste-error" id="pasteError">Could not read that result. Make sure you copied it directly from the diagnostic.</div>
+</div>
+
+<!-- Participants -->
+<div id="participantListWrap" style="display:none;margin-bottom:1.5rem">
+  <div class="section-label">Leaders included</div>
+  <div class="participant-list" id="participantList"></div>
+  <button class="btn btn-danger" id="clearAllBtn" style="margin-top:8px">Clear all</button>
+</div>
+
+<!-- Dashboard content -->
+<div id="dashboard">
+  <div class="empty-state">
+    <div class="big">&#9671;</div>
+    <p>Add at least 2 leaders' results to see the team picture.</p>
+  </div>
+</div>
+
+</div>
+<script>
+var DIMS = [
+  {id:"ownership", name:"Ownership & accountability"},
+  {id:"flat",      name:"Flat & visible"},
+  {id:"excellence",name:"High standards"},
+  {id:"builders",  name:"Builder mindset"},
+  {id:"collab",    name:"Collaborative growth"},
+  {id:"impact",    name:"Impact & client value"},
+  {id:"purpose",   name:"Building something meaningful"},
+  {id:"human",     name:"Human leadership"}
+];
+var TENSIONS = [
+  {id:"t_scale",      q:"Culture as we scale",           low:"Need structure",  high:"Trust behaviour"},
+  {id:"t_speed",      q:"Decision-making pace",          low:"Too fast",        high:"Too slow"},
+  {id:"t_saydogap",   q:"Say-do consistency",            low:"Big gap",         high:"Highly consistent"},
+  {id:"t_psych",      q:"Psychological safety",          low:"Constrained",     high:"Strong"},
+  {id:"t_human",      q:"Human support beyond tasks",    low:"Task-focused",    high:"Whole person"},
+  {id:"t_recognition",q:"Recognition fairness",          low:"Inconsistent",    high:"Consistent"}
+];
+var STYLE_LABELS = {
+  ls_coach:"Coaching & developing", ls_drive:"Performance-driven", ls_vision:"Visionary",
+  ls_collab:"Collaborative",        ls_owner:"Ownership-led",      ls_builder:"Builder",
+  ls_care:"People-centred",         ls_clarity:"Clarity & structure"
+};
+var ALL_STYLES = Object.keys(STYLE_LABELS);
+
+var participants = [];
+
+function addResult(){
+  var raw = document.getElementById("pasteInput").value.trim();
+  document.getElementById("pasteError").style.display = "none";
+  if(!raw){ return; }
+  if(raw.indexOf("NOVATUS_DIAG:") !== 0){
+    document.getElementById("pasteError").style.display = "block";
+    return;
+  }
+  try{
+    var json = atob(raw.replace("NOVATUS_DIAG:",""));
+    var data = JSON.parse(json);
+    if(!data.name || !data.currentScores){ throw new Error("bad"); }
+    // avoid duplicates by name
+    for(var i=0;i<participants.length;i++){
+      if(participants[i].name === data.name){
+        document.getElementById("pasteError").textContent = data.name + " has already been added.";
+        document.getElementById("pasteError").style.display = "block";
+        return;
+      }
+    }
+    participants.push(data);
+    document.getElementById("pasteInput").value = "";
+    renderAll();
+  } catch(e){
+    document.getElementById("pasteError").textContent = "Could not read that result. Make sure you copied it directly from the diagnostic.";
+    document.getElementById("pasteError").style.display = "block";
+  }
+}
+
+document.getElementById("addBtn").addEventListener("click", addResult);
+document.getElementById("pasteInput").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); addResult(); } });
+document.getElementById("clearAllBtn").addEventListener("click", function(){ participants=[]; renderAll(); });
+
+function removeParticipant(name){
+  participants = participants.filter(function(p){ return p.name !== name; });
+  renderAll();
+}
+
+function renderAll(){
+  var n = participants.length;
+  document.getElementById("participantCount").textContent = n + " leader" + (n!==1?"s":"") + " added";
+  var wrap = document.getElementById("participantListWrap");
+  wrap.style.display = n > 0 ? "block" : "none";
+  var list = document.getElementById("participantList");
+  list.innerHTML = participants.map(function(p){
+    return "<div class='participant-chip'>" + p.name + "<button onclick=\"removeParticipant('" + p.name.replace(/'/g,"\\'") + "')\">&#215;</button></div>";
+  }).join("");
+
+  if(n < 2){
+    document.getElementById("dashboard").innerHTML = "<div class='empty-state'><div class='big'>&#9671;</div><p>Add at least 2 leaders' results to see the team picture.</p></div>";
+    return;
+  }
+  renderDashboard();
+}
+
+function avg(arr){ return arr.reduce(function(a,b){return a+b;},0)/arr.length; }
+function round1(x){ return Math.round(x*10)/10; }
+
+function renderDashboard(){
+  var n = participants.length;
+  var html = "";
+
+  /* ── 1. Highlights ── */
+  // strongest dim
+  var dimAvgs = DIMS.map(function(d){
+    var scores = participants.map(function(p){ return p.currentScores[d.id]||0; }).filter(function(s){return s>0;});
+    return {d:d, avg: scores.length ? avg(scores) : 0};
+  });
+  dimAvgs.sort(function(a,b){return b.avg-a.avg;});
+  var strongest = dimAvgs[0];
+  var weakest   = dimAvgs[dimAvgs.length-1];
+
+  // most common personal value
+  var valueCounts = {};
+  participants.forEach(function(p){
+    (p.personalValues||[]).forEach(function(v){ valueCounts[v] = (valueCounts[v]||0)+1; });
+  });
+  var topVal = Object.keys(valueCounts).sort(function(a,b){return valueCounts[b]-valueCounts[a];})[0];
+  var topValCount = valueCounts[topVal]||0;
+
+  // biggest tension (lowest avg = most left = most concern)
+  var tensionAvgs = TENSIONS.map(function(t){
+    var scores = participants.map(function(p){ return p.tensionScores[t.id]||0; }).filter(function(s){return s>0;});
+    return {t:t, avg: scores.length ? avg(scores) : 3};
+  });
+  tensionAvgs.sort(function(a,b){return a.avg-b.avg;});
+  var biggestTension = tensionAvgs[0];
+
+  html += "<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:1.5rem'>";
+  html += "<div class='highlight-card hc-green'><div class='highlight-title ht-green'>Strongest area</div><div class='highlight-body hb-green'><strong>"+strongest.d.name+"</strong> &mdash; avg score "+round1(strongest.avg)+"/5 across the team</div></div>";
+  html += "<div class='highlight-card hc-amber'><div class='highlight-title ht-amber'>Needs most work</div><div class='highlight-body hb-amber'><strong>"+weakest.d.name+"</strong> &mdash; avg score "+round1(weakest.avg)+"/5 across the team</div></div>";
+  html += "<div class='highlight-card hc-coral'><div class='highlight-title ht-coral'>Biggest tension</div><div class='highlight-body hb-coral'><strong>"+biggestTension.t.q+"</strong> &mdash; team leans toward: "+biggestTension.t.low+"</div></div>";
+  html += "</div>";
+
+  /* ── 2. Novatus culture scores ── */
+  html += "<div class='section-label'>Novatus culture: team average scores</div>";
+  html += "<div class='card'>";
+  dimAvgs.forEach(function(item){
+    var a = item.avg;
+    var pct = Math.round((a/5)*100);
+    var color = a >= 4 ? "#1D9E75" : a >= 3 ? "#BA7517" : "#D85A30";
+    // individual dots
+    var scores = participants.map(function(p){ return p.currentScores[item.d.id]||0; });
+    var dotsHtml = scores.map(function(s){
+      var dc = s >= 4 ? "#1D9E75" : s >= 3 ? "#BA7517" : s > 0 ? "#D85A30" : "#D8D6CF";
+      return "<div class='score-dot' style='background:"+dc+"' title='"+s+"/5'></div>";
+    }).join("");
+    html += "<div class='avg-row'>";
+    html += "<div class='avg-label'>"+item.d.name+"</div>";
+    html += "<div style='flex:1'><div class='avg-track'><div class='avg-fill' style='width:"+pct+"%;background:"+color+"'></div></div>";
+    html += "<div class='score-dots'>"+dotsHtml+"</div></div>";
+    html += "<div class='avg-score'>"+round1(a)+"/5</div>";
+    html += "</div>";
+  });
+  html += "<div style='font-size:11px;color:var(--light);margin-top:8px'>Each dot = one leader. Green &#8805;4, amber &#8805;3, red &lt;3.</div>";
+  html += "</div>";
+
+  /* ── 3. Personal values frequency ── */
+  html += "<div class='section-label'>Most shared personal values across the team</div>";
+  html += "<div class='card'>";
+  var sortedVals = Object.keys(valueCounts).sort(function(a,b){return valueCounts[b]-valueCounts[a];}).slice(0,15);
+  html += "<div class='value-freq-grid'>";
+  sortedVals.forEach(function(v){
+    var c = valueCounts[v];
+    var pct = Math.round((c/n)*100);
+    var bg = pct >= 60 ? "var(--p400)" : pct >= 40 ? "var(--p100)" : "var(--gray200)";
+    var fg = pct >= 60 ? "white" : pct >= 40 ? "var(--p800)" : "var(--gray600)";
+    html += "<div class='val-freq-chip' style='background:"+bg+";color:"+fg+"'>";
+    html += v;
+    html += "<span class='val-count' style='background:rgba(0,0,0,.12);color:inherit'>"+c+"</span>";
+    html += "</div>";
+  });
+  html += "</div>";
+  html += "<div style='font-size:11px;color:var(--light);margin-top:10px'>Number = how many leaders selected this value. Darker = more shared.</div>";
+  html += "</div>";
+
+  /* ── 4. Leadership styles ── */
+  html += "<div class='section-label'>Leadership styles across the team</div>";
+  html += "<div class='card'><div class='style-grid'>";
+  ALL_STYLES.forEach(function(sid){
+    var count = participants.filter(function(p){ return (p.leaderStyles||[]).indexOf(sid) > -1; }).length;
+    var pct = Math.round((count/n)*100);
+    html += "<div class='style-item'>";
+    html += "<div class='style-bar-wrap'><div class='style-name'>"+STYLE_LABELS[sid]+"</div>";
+    html += "<div class='style-track'><div class='style-fill' style='width:"+pct+"%'></div></div></div>";
+    html += "<div class='style-pct'>"+pct+"%</div>";
+    html += "</div>";
+  });
+  html += "</div>";
+  html += "<div style='font-size:11px;color:var(--light);margin-top:10px'>% of leaders who selected each style.</div>";
+  html += "</div>";
+
+  /* ── 5. Tensions ── */
+  html += "<div class='section-label'>Team tensions: where we stand</div>";
+  html += "<div class='card'>";
+  TENSIONS.forEach(function(t){
+    var scores = participants.map(function(p){ return p.tensionScores[t.id]||0; }).filter(function(s){return s>0;});
+    if(!scores.length){ return; }
+    var a = avg(scores);
+    var pct = Math.round(((a-1)/4)*100);
+    // spread: how wide apart are views?
+    var spread = Math.max.apply(null,scores) - Math.min.apply(null,scores);
+    var color = "#D5D3CC";
+    if(a <= 2) color = "#D85A30";
+    else if(a >= 4) color = "#1D9E75";
+    else color = "#BA7517";
+    html += "<div class='tension-row'>";
+    html += "<div class='tension-q'>"+t.q+"</div>";
+    html += "<div class='tension-bar-wrap'>";
+    html += "<span style='font-size:11px;color:var(--light);width:80px;flex-shrink:0;text-align:right;padding-right:8px'>"+t.low+"</span>";
+    html += "<div class='tension-track'><div class='tension-fill' style='width:"+pct+"%;background:"+color+"'></div></div>";
+    html += "<span style='font-size:11px;color:var(--light);width:80px;flex-shrink:0;padding-left:8px'>"+t.high+"</span>";
+    html += "<div class='tension-avg-label'>avg "+round1(a)+(spread >= 3 ? " <span style='color:var(--c400)' title='High spread of views'>&#9651;</span>" : "")+"</div>";
+    html += "</div>";
+    html += "</div>";
+  });
+  html += "<div style='font-size:11px;color:var(--light);margin-top:6px'>&#9651; = high spread of views within the team (worth discussing). Bar position shows team average lean.</div>";
+  html += "</div>";
+
+  /* ── 6. Individual profiles ── */
+  html += "<div class='section-label'>Individual snapshots</div>";
+  html += "<div class='person-grid'>";
+  participants.forEach(function(p){
+    var dimSc = DIMS.map(function(d){ return p.currentScores[d.id]||0; });
+    var personAvg = round1(avg(dimSc.filter(function(s){return s>0;})));
+    var vals = (p.personalValues||[]).slice(0,3);
+    html += "<div class='person-card'>";
+    html += "<div class='person-name'>"+p.name+"</div>";
+    html += "<div class='person-vals'>"+vals.map(function(v){ return "<span class='mini-pill mp-p'>"+v+"</span>"; }).join("")+"</div>";
+    var topIds = (p.topNovatusIds||[]).slice(0,2);
+    html += "<div class='person-vals'>"+topIds.map(function(id){ var d=DIMS.filter(function(x){return x.id===id;})[0]; return d?"<span class='mini-pill mp-g'>"+d.name+"</span>":""; }).join("")+"</div>";
+    html += "<div class='person-avg' style='margin-top:6px'>Avg culture score: <strong>"+personAvg+"/5</strong></div>";
+    html += "</div>";
+  });
+  html += "</div>";
+
+  /* ── 7. Discussion prompts ── */
+  html += "<div class='section-label'>Suggested discussion prompts for the session</div>";
+  html += "<div class='card'>";
+  var prompts = [];
+  if(weakest.avg < 3) prompts.push("Our <strong>"+weakest.d.name+"</strong> scores are the lowest across the team (avg "+round1(weakest.avg)+"/5). What specifically needs to change, and who will own it?");
+  if(biggestTension.avg <= 2) prompts.push("The team leans toward <em>\""+biggestTension.t.low+"\"</em> on <strong>"+biggestTension.t.q+"</strong>. Is this a problem we need to solve, or a feature we need to preserve?");
+  if(topValCount >= Math.ceil(n*0.5)) prompts.push("<strong>"+topVal+"</strong> is the most shared personal value ("+topValCount+" of "+n+" leaders). How does this show up &mdash; or not show up &mdash; in how we actually lead?");
+  // check for high spread in tensions
+  TENSIONS.forEach(function(t){
+    var scores = participants.map(function(p){ return p.tensionScores[t.id]||0; }).filter(function(s){return s>0;});
+    if(scores.length < 2) return;
+    var spread = Math.max.apply(null,scores) - Math.min.apply(null,scores);
+    if(spread >= 3) prompts.push("There is a <strong>wide spread of views</strong> on <em>"+t.q+"</em>. This is not a problem to resolve &mdash; but it is a conversation to have openly.");
+  });
+  if(prompts.length === 0) prompts.push("Strong overall alignment across the team. The conversation should focus on moving from implicit to explicit &mdash; what specific behaviours will define the Novatus culture at 200 people?");
+  prompts.forEach(function(p,i){
+    html += "<div style='display:flex;gap:12px;align-items:flex-start;padding:10px 0;"+(i>0?"border-top:1px solid var(--border)":"")+"'>";
+    html += "<div style='width:24px;height:24px;border-radius:50%;background:var(--g50);color:var(--g800);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px'>"+(i+1)+"</div>";
+    html += "<div style='font-size:14px;line-height:1.6;color:var(--text)'>"+p+"</div>";
+    html += "</div>";
+  });
+  html += "</div>";
+
+  html += "<div class='divider'></div>";
+  html += "<div style='font-size:12px;color:var(--light);text-align:center'>Novatus &middot; Leadership Offsite &middot; Confidential &middot; "+n+" leaders</div>";
+
+  document.getElementById("dashboard").innerHTML = html;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Novatus &middot; Leadership Culture Diagnostic</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g50:#E1F5EE;--g100:#9FE1CB;--g200:#5DCAA5;--g400:#1D9E75;--g600:#0F6E56;--g800:#085041;
+  --p50:#EEEDFE;--p100:#CECBF6;--p400:#7F77DD;--p600:#534AB7;--p800:#3C3489;
+  --a50:#FAEEDA;--a400:#BA7517;--a800:#412402;
+  --c50:#FAECE7;--c400:#D85A30;--c800:#4A1B0C;
+  --gray50:#F5F4F0;--gray100:#EEECE7;--gray200:#D8D6CF;--gray400:#888780;--gray600:#5F5E5A;--gray800:#2C2C2A;
+  --white:#FFFFFF;--text:#1A1A18;--muted:#5F5E5A;--light:#888780;--border:#E2E0DA;
+  --r:10px;--rl:14px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--gray50);color:var(--text);min-height:100vh;line-height:1.6}
+.shell{max-width:680px;margin:0 auto;padding:0 1.25rem 4rem}
+
+/* topbar */
+.topbar{background:var(--gray800);padding:0 1.25rem;margin:0 -1.25rem 2.5rem;display:flex;align-items:center;justify-content:space-between;height:56px}
+.novatus-logo svg{height:22px;width:auto}
+.topbar-label{font-size:12px;color:rgba(255,255,255,0.4);letter-spacing:0.04em}
+
+/* screens */
+.screen{display:none;animation:fi 0.25s ease}
+.screen.active{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+
+/* progress */
+.progress-bar{display:flex;align-items:center;gap:6px;margin-bottom:2rem}
+.prog-step{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--light);white-space:nowrap}
+.prog-step.active{color:var(--g400);font-weight:500}
+.prog-step.done{color:var(--g600)}
+.prog-dot{width:8px;height:8px;border-radius:50%;background:var(--gray200);flex-shrink:0}
+.prog-dot.active{background:var(--g400)}
+.prog-dot.done{background:var(--g600)}
+.prog-line{flex:1;height:1px;background:var(--border)}
+
+/* type */
+h1{font-family:'DM Serif Display',serif;font-size:34px;font-weight:400;line-height:1.15;margin-bottom:.75rem;letter-spacing:-.01em}
+h2{font-family:'DM Serif Display',serif;font-size:27px;font-weight:400;line-height:1.2;margin-bottom:.5rem;letter-spacing:-.01em}
+.subtitle{font-size:15px;color:var(--muted);line-height:1.7;margin-bottom:1.75rem}
+
+/* cards */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--rl);padding:1.35rem;margin-bottom:1rem}
+.card-muted{background:var(--gray100);border:none;border-radius:var(--rl);padding:1.35rem;margin-bottom:1rem}
+
+/* info rows */
+.info-row{display:flex;gap:14px;align-items:flex-start;margin-bottom:1rem}
+.info-row:last-child{margin-bottom:0}
+.info-icon{width:34px;height:34px;border-radius:8px;background:var(--g50);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.info-icon svg{width:17px;height:17px;stroke:var(--g600);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.info-title{font-size:14px;font-weight:500;margin-bottom:2px}
+.info-sub{font-size:13px;color:var(--muted);line-height:1.5}
+
+/* name input */
+.field-label{font-size:11px;font-weight:600;color:var(--light);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+.text-input{width:100%;padding:12px 14px;font-size:15px;font-family:'DM Sans',sans-serif;border:1.5px solid var(--border);border-radius:var(--r);background:var(--white);color:var(--text);outline:none;transition:border-color .2s}
+.text-input:focus{border-color:var(--g400)}
+
+/* buttons */
+.btn-row{display:flex;gap:10px;margin-top:2rem;flex-wrap:wrap;align-items:center}
+.btn{padding:11px 24px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;border-radius:var(--r);cursor:pointer;transition:all .15s;border:1.5px solid var(--border);background:var(--white);color:var(--text);line-height:1}
+.btn:hover{background:var(--gray100)}
+.btn-primary{background:var(--g400);border-color:var(--g400);color:white}
+.btn-primary:hover{background:var(--g600);border-color:var(--g600)}
+
+/* chip grid — personal values */
+.chip-grid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:.75rem}
+.chip{padding:9px 16px;border:1.5px solid var(--border);border-radius:20px;font-size:13px;color:var(--muted);background:var(--white);cursor:pointer;transition:all .15s;user-select:none}
+.chip:hover{border-color:var(--p400);color:var(--text)}
+.chip.picked-p{background:var(--p50);border-color:var(--p400);color:var(--p800);font-weight:500}
+.chip.picked-g{background:var(--g50);border-color:var(--g400);color:var(--g800);font-weight:500}
+.chip.disabled{opacity:.35;pointer-events:none}
+.counter{font-size:13px;color:var(--muted);margin-bottom:1rem}
+.counter strong{color:var(--p600)}
+
+/* leadership style — multi-select statements */
+.stmt-list{display:flex;flex-direction:column;gap:8px;margin-bottom:.5rem}
+.stmt{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border:1.5px solid var(--border);border-radius:var(--r);cursor:pointer;transition:all .15s;background:var(--white)}
+.stmt:hover{border-color:var(--p400);background:var(--p50)}
+.stmt.picked{border-color:var(--p400);background:var(--p50)}
+.stmt-check{width:20px;height:20px;border-radius:5px;border:1.5px solid var(--border);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.stmt.picked .stmt-check{background:var(--p400);border-color:var(--p400)}
+.stmt-check svg{width:12px;height:12px;stroke:white;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .15s}
+.stmt.picked .stmt-check svg{opacity:1}
+.stmt-text{font-size:14px;color:var(--text);line-height:1.5}
+
+/* current state — frequency scale */
+.q-card{background:var(--white);border:1px solid var(--border);border-radius:var(--rl);padding:1.35rem;margin-bottom:1rem}
+.dim-tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding:3px 10px;border-radius:20px;background:var(--g50);color:var(--g800);margin-bottom:10px}
+.q-text{font-size:15px;line-height:1.6;margin-bottom:1rem;color:var(--text)}
+
+.freq-scale{display:flex;flex-direction:column;gap:6px}
+.freq-btn{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--r);cursor:pointer;background:var(--white);transition:all .15s;font-family:'DM Sans',sans-serif;text-align:left}
+.freq-btn:hover{border-color:var(--g400);background:var(--g50)}
+.freq-btn.sel{border-color:var(--g400);background:var(--g50)}
+.freq-dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;transition:all .15s}
+.freq-btn.sel .freq-dot{background:var(--g400);border-color:var(--g400)}
+.freq-label{font-size:13px;color:var(--muted);line-height:1.4;flex:1}
+.freq-btn.sel .freq-label{color:var(--g800);font-weight:500}
+.freq-tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;flex-shrink:0;white-space:nowrap}
+.tag-red{background:#FCEBEB;color:#A32D2D}
+.tag-amber{background:var(--a50);color:var(--a400)}
+.tag-yellow{background:#FFF9E6;color:#8A6800}
+.tag-teal{background:#E1F5EE;color:var(--g600)}
+.tag-green{background:var(--g50);color:var(--g800)}
+
+/* tensions — agreement scale */
+.tension-card{background:var(--white);border:1px solid var(--border);border-radius:var(--rl);padding:1.35rem;margin-bottom:1rem}
+.tension-poles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.pole{padding:10px 12px;border-radius:var(--r);font-size:12px;line-height:1.5;color:var(--muted)}
+.pole-left{background:var(--c50);color:var(--c800);border-left:3px solid var(--c400)}
+.pole-right{background:var(--g50);color:var(--g800);border-left:3px solid var(--g400)}
+.pole-label{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;opacity:.7}
+
+.agree-scale{display:flex;gap:6px}
+.agree-btn{flex:1;border:1.5px solid var(--border);border-radius:var(--r);padding:10px 6px;text-align:center;cursor:pointer;background:var(--white);transition:all .15s;font-family:'DM Sans',sans-serif}
+.agree-btn:hover{border-color:var(--g400);background:var(--g50)}
+.agree-btn.sel{border-color:var(--g400);background:var(--g50)}
+.agree-num{display:block;font-size:17px;font-weight:600;color:var(--muted);margin-bottom:3px;transition:color .15s}
+.agree-btn.sel .agree-num{color:var(--g800)}
+.agree-word{display:block;font-size:10px;color:var(--light);line-height:1.3;transition:color .15s}
+.agree-btn.sel .agree-word{color:var(--g600)}
+.agree-ends{display:flex;justify-content:space-between;font-size:11px;color:var(--light);margin-top:6px}
+
+/* results */
+.result-header{background:var(--gray800);border-radius:var(--rl);padding:1.75rem 1.5rem;margin-bottom:1.5rem;position:relative;overflow:hidden}
+.result-header::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;border-radius:50%;background:var(--g400);opacity:.12}
+.result-header h2{color:white;position:relative}
+.result-sub{color:rgba(255,255,255,.5);font-size:13px;margin-top:6px;position:relative}
+.result-name-label{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--g200);margin-bottom:6px}
+
+.section-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--light);margin-bottom:10px;margin-top:1.75rem}
+
+.compare-card{background:var(--white);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:1rem}
+.compare-header{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--border)}
+.compare-col-head{padding:10px 16px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.compare-col-head.personal{background:var(--p50);color:var(--p800)}
+.compare-col-head.novatus{background:var(--g50);color:var(--g800)}
+.compare-body{display:grid;grid-template-columns:1fr 1fr}
+.compare-col{padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.compare-col.personal{border-right:1px solid var(--border)}
+.compare-val{display:flex;align-items:center;gap:8px;font-size:13px}
+.cdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.cdot-p{background:var(--p400)}
+.cdot-g{background:var(--g400)}
+.cdot-both{background:var(--g400);box-shadow:0 0 0 3px var(--p50),0 0 0 4px var(--p400)}
+
+.pill{display:inline-block;font-size:12px;font-weight:500;padding:5px 13px;border-radius:20px;margin-right:6px;margin-bottom:6px}
+.pill-green{background:var(--g50);color:var(--g800)}
+.pill-purple{background:var(--p50);color:var(--p800)}
+.pill-amber{background:var(--a50);color:var(--a800)}
+.pill-overlap{background:var(--white);color:var(--gray800);border:1.5px solid var(--p400)}
+
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.bar-label{font-size:13px;color:var(--muted);width:175px;flex-shrink:0;line-height:1.3}
+.bar-label.top{font-weight:500;color:var(--text)}
+.bar-track{flex:1;height:7px;background:var(--gray100);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width .85s ease}
+.bar-val{font-size:12px;font-weight:600;color:var(--muted);width:30px;text-align:right}
+
+.insight-box{background:var(--g50);border-radius:var(--rl);padding:1.35rem;margin-top:1.35rem;border:1px solid var(--g100)}
+.insight-title{font-size:12px;font-weight:600;color:var(--g800);margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em}
+.insight-body{font-size:14px;color:var(--g600);line-height:1.7}
+
+.leadership-style-result{display:flex;flex-wrap:wrap;gap:8px;margin-top:.5rem}
+
+.validation-msg{font-size:13px;color:var(--c400);margin-top:8px;display:none}
+.divider{height:1px;background:var(--border);margin:2rem 0}
+
+@media(max-width:480px){
+  h1{font-size:28px}h2{font-size:23px}
+  .bar-label{width:120px;font-size:12px}
+  .topbar-label{display:none}
+  .compare-body{grid-template-columns:1fr}
+  .compare-col.personal{border-right:none;border-bottom:1px solid var(--border)}
+  .tension-poles{grid-template-columns:1fr}
+  .agree-word{display:none}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<div class="topbar">
+  <div class="novatus-logo">
+    <svg viewBox="0 0 130 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M14 2 L26 16 L14 30 L2 16 Z" fill="#1D9E75"/>
+      <path d="M14 8 L20 16 L14 24 L8 16 Z" fill="#085041"/>
+      <text x="36" y="22.5" font-family="DM Sans,sans-serif" font-size="16" font-weight="500" fill="white" letter-spacing="0.5">NOVATUS</text>
+    </svg>
+  </div>
+  <div class="topbar-label">Leadership Offsite &middot; Culture Diagnostic</div>
+</div>
+
+<!-- SCREEN 0: Intro -->
+<div class="screen active" id="s0">
+  <h1>Culture<br>diagnostic</h1>
+  <p class="subtitle">This works on two levels: who you are as a leader, and how you see Novatus today. Everything is multiple choice &mdash; takes about 8 minutes.</p>
+  <div class="card">
+    <div class="field-label">Your name</div>
+    <input class="text-input" id="nameInput" type="text" placeholder="Enter your full name..." autocomplete="off">
+    <div class="validation-msg" id="nameMsg">Please enter your name to continue.</div>
+  </div>
+  <div class="card-muted">
+    <div class="info-row">
+      <div class="info-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+      <div><div class="info-title">3 sections, ~8 minutes</div><div class="info-sub">Complete individually before the group debrief</div></div>
+    </div>
+    <div class="info-row">
+      <div class="info-icon"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+      <div><div class="info-title">Personal, then organisational</div><div class="info-sub">We start with you as a person before looking at Novatus as a team</div></div>
+    </div>
+    <div class="info-row">
+      <div class="info-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+      <div><div class="info-title">Honest over diplomatic</div><div class="info-sub">No right answers. The richer your honesty, the better the conversation</div></div>
+    </div>
+  </div>
+  <div class="btn-row"><button class="btn btn-primary" id="beginBtn">Begin &rarr;</button></div>
+</div>
+
+<!-- SCREEN 1: Personal values + leadership style -->
+<div class="screen" id="s1">
+  <div class="progress-bar">
+    <div class="prog-step active"><div class="prog-dot active"></div>You</div>
+    <div class="prog-line"></div>
+    <div class="prog-step"><div class="prog-dot"></div>Novatus today</div>
+    <div class="prog-line"></div>
+    <div class="prog-step"><div class="prog-dot"></div>Tensions</div>
+  </div>
+  <h2>You as a leader</h2>
+  <p class="subtitle">Two quick selections that build your personal profile.</p>
+
+  <!-- 1a: Personal values -->
+  <div class="card">
+    <div class="field-label">Your personal values &mdash; pick your top 5</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:1rem;line-height:1.5">Set Novatus aside. Which 5 values feel most true to who you are as a person and leader?</p>
+    <div class="counter">Selected: <strong id="valCount">0</strong> / 5</div>
+    <div class="chip-grid" id="valuesGrid"></div>
+    <div class="validation-msg" id="valMsg">Please select exactly 5 values.</div>
+  </div>
+
+  <!-- 1b: Leadership style -->
+  <div class="card">
+    <div class="field-label">Your leadership style &mdash; pick all that feel true</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:1rem;line-height:1.5">Which of these best describe how you lead? Select as many as genuinely apply.</p>
+    <div class="stmt-list" id="styleList"></div>
+    <div class="validation-msg" id="styleMsg">Please select at least one.</div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn" id="s1Back">&larr; Back</button>
+    <button class="btn btn-primary" id="s1Next">Next &rarr;</button>
+  </div>
+</div>
+
+<!-- SCREEN 2: Novatus today -->
+<div class="screen" id="s2">
+  <div class="progress-bar">
+    <div class="prog-step done"><div class="prog-dot done"></div>You</div>
+    <div class="prog-line"></div>
+    <div class="prog-step active"><div class="prog-dot active"></div>Novatus today</div>
+    <div class="prog-line"></div>
+    <div class="prog-step"><div class="prog-dot"></div>Tensions</div>
+  </div>
+  <h2>How we operate<br>today</h2>
+  <p class="subtitle">For each statement, select the option that most honestly reflects how the Novatus leadership team operates <em>right now</em>.</p>
+  <div id="currentStateQs"></div>
+  <div class="btn-row">
+    <button class="btn" id="s2Back">&larr; Back</button>
+    <button class="btn btn-primary" id="s2Next">Next &rarr;</button>
+  </div>
+</div>
+
+<!-- SCREEN 3: Tensions -->
+<div class="screen" id="s3">
+  <div class="progress-bar">
+    <div class="prog-step done"><div class="prog-dot done"></div>You</div>
+    <div class="prog-line"></div>
+    <div class="prog-step done"><div class="prog-dot done"></div>Novatus today</div>
+    <div class="prog-line"></div>
+    <div class="prog-step active"><div class="prog-dot active"></div>Tensions</div>
+  </div>
+  <h2>Tensions ahead</h2>
+  <p class="subtitle">For each tension, select the number that best reflects where you stand. The two poles are shown &mdash; pick the position closest to your view.</p>
+  <div id="tensionQs"></div>
+  <div class="btn-row">
+    <button class="btn" id="s3Back">&larr; Back</button>
+    <button class="btn btn-primary" id="s3Finish">See my profile &rarr;</button>
+  </div>
+</div>
+
+<!-- SCREEN 4: Results -->
+<div class="screen" id="s4">
+  <div class="result-header">
+    <div class="result-name-label">Culture profile</div>
+    <h2 id="resultsName">Your results</h2>
+    <div class="result-sub">Novatus Leadership Offsite &middot; Bring this into the group conversation</div>
+  </div>
+
+  <div class="section-label">Your personal values</div>
+  <div id="r-personalValues"></div>
+
+  <div class="section-label">How you describe your leadership style</div>
+  <div class="leadership-style-result" id="r-leaderStyle"></div>
+
+  <div class="section-label">Personal values vs your Novatus cultural priorities</div>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:1rem;line-height:1.5">Where they overlap is where you likely lead most authentically. Gaps are worth exploring with the group.</p>
+  <div class="compare-card">
+    <div class="compare-header">
+      <div class="compare-col-head personal">Your personal top 5</div>
+      <div class="compare-col-head novatus">Your Novatus top 3</div>
+    </div>
+    <div class="compare-body">
+      <div class="compare-col personal" id="r-comparePersonal"></div>
+      <div class="compare-col novatus" id="r-compareNovatus"></div>
+    </div>
+  </div>
+  <div id="r-overlapText" style="font-size:13px;color:var(--muted);margin-bottom:.5rem;line-height:1.5"></div>
+  <div id="r-overlapPills"></div>
+
+  <div class="section-label">Where you see Novatus today</div>
+  <div id="r-bars" style="margin-top:10px"></div>
+
+  <div class="section-label">Tensions you are feeling</div>
+  <div id="r-tensions" style="margin-top:8px"></div>
+
+  <div class="insight-box">
+    <div class="insight-title">Your prompt for the group discussion</div>
+    <div class="insight-body" id="r-insight"></div>
+  </div>
+
+  <div class="divider"></div>
+  <div style="font-size:12px;color:var(--light);text-align:center">Novatus &middot; Leadership Offsite &middot; Confidential</div>
+  <div class="btn-row">
+    <button class="btn" id="restartBtn">Start again</button>
+    <button class="btn btn-primary" id="copyBtn">Copy my results &#8599;</button>
+  </div>
+  <div id="copyConfirm" style="display:none;font-size:13px;color:var(--g600);margin-top:10px;">&#10003; Results copied to clipboard. Paste into the Team Dashboard.</div>
+</div>
+
+</div><!-- /shell -->
+<script>
+/* ── Data ── */
+var PERSONAL_VALUES = [
+  "Integrity","Courage","Fairness","Compassion","Loyalty",
+  "Curiosity","Creativity","Ambition","Humility","Resilience",
+  "Authenticity","Accountability","Growth","Service","Impact",
+  "Freedom","Connection","Family","Trust","Excellence",
+  "Inclusion","Boldness","Discipline","Empathy","Purpose",
+  "Collaboration","Recognition","Wisdom","Sustainability","Fun"
+];
+
+var LEADERSHIP_STYLES = [
+  { id:"ls_coach",   text:"I lead by developing people and creating space for them to grow" },
+  { id:"ls_drive",   text:"I lead by setting high standards and driving performance" },
+  { id:"ls_vision",  text:"I lead by painting a compelling picture of where we are going" },
+  { id:"ls_collab",  text:"I lead by building consensus and bringing people together" },
+  { id:"ls_owner",   text:"I lead by example, owning outcomes and expecting the same from others" },
+  { id:"ls_builder", text:"I lead by creating new things, solving hard problems, and moving fast" },
+  { id:"ls_care",    text:"I lead by genuinely caring about the people around me, not just the work" },
+  { id:"ls_clarity", text:"I lead by bringing clarity, structure, and decisiveness to complex situations" }
+];
+
+/* Novatus dims (also used as rank candidates in screen 1 — leaders pick top 3) */
+var DIMS = [
+  { id:"ownership", name:"Ownership & accountability",    desc:"Leaders own outcomes, not just workstreams",           q:"As a leadership team, we take genuine personal ownership of outcomes, not just tasks and workstreams." },
+  { id:"flat",      name:"Flat & visible",                desc:"Direct access, no hierarchy for its own sake",         q:"We genuinely operate flat. Senior leaders are accessible and do not create silos or slow things down." },
+  { id:"excellence",name:"High standards",                desc:"We set a high bar and hold each other to it",          q:"We hold each other to high standards consistently, in the quality of work and in how we treat people." },
+  { id:"builders",  name:"Builder mindset",               desc:"We create, iterate, and are comfortable with ambiguity",q:"Our leadership team experiments, moves fast, and is genuinely comfortable building in uncertainty." },
+  { id:"collab",    name:"Collaborative growth",          desc:"We grow together, not just alongside each other",      q:"We actively invest in each other's development and create conditions where people do their best work." },
+  { id:"impact",    name:"Impact & client value",         desc:"Work is tied to real-world outcomes",                  q:"Our leadership conversations stay close to client impact, not just internal process and metrics." },
+  { id:"purpose",   name:"Building something meaningful", desc:"Creating the firm of the future together",             q:"There is a genuine, felt sense of shared mission in how our leadership team talks and behaves." },
+  { id:"human",     name:"Human leadership",              desc:"We lead people, not just performance",                 q:"We actively see and support the whole person. Wellbeing and belonging are leadership responsibilities here, not HR functions." }
+];
+
+/* Frequency labels for current-state questions */
+var FREQ = [
+  { label:"This does not happen", tag:"Not happening", cls:"tag-red",    score:1 },
+  { label:"Happens sometimes, but not reliably", tag:"Inconsistent",  cls:"tag-amber",  score:2 },
+  { label:"More often than not, but with gaps", tag:"Developing",    cls:"tag-yellow", score:3 },
+  { label:"Happens regularly across the team", tag:"Strong",        cls:"tag-teal",   score:4 },
+  { label:"This is embedded — I see it every day", tag:"Embedded",      cls:"tag-green",  score:5 }
+];
+
+var TENSIONS = [
+  { id:"t_scale",  q:"Maintaining our culture as we scale to 120+ globally requires...",
+    low:"More structure: clearer roles, more process, defined ways of working",
+    high:"More behavioural intent: trust leaders to preserve what makes us Novatus" },
+  { id:"t_speed",  q:"Right now, our pace of decision-making means we...",
+    low:"Move too fast: misalignment creates rework and confusion downstream",
+    high:"Move too slowly: the need for alignment is becoming a bottleneck" },
+  { id:"t_saydogap",q:"The gap between the culture we describe publicly and how it feels inside is...",
+    low:"Significant: there is a real say-do gap in this leadership team",
+    high:"Small: our behaviour consistently matches what we say we stand for" },
+  { id:"t_psych",  q:"Psychological safety in our leadership team today is...",
+    low:"A real constraint: people self-censor and do not challenge openly",
+    high:"A genuine strength: difficult truths and challenges are welcomed" },
+  { id:"t_human",  q:"How well we support people on a human level beyond task and performance...",
+    low:"We are largely task-focused: personal needs go unseen or unaddressed",
+    high:"We actively create space for the whole person to show up and be seen" },
+  { id:"t_recognition",q:"How fairly we recognise and reward based on genuine contribution...",
+    low:"Inconsistently: visibility and proximity to leadership play too big a role",
+    high:"Consistently: what you achieve and how you show up drives recognition" }
+];
+
+var AGREE_WORDS = ["Strongly\nleft","Lean\nleft","Middle","Lean\nright","Strongly\nright"];
+
+/* ── State ── */
+var selectedValues  = [];
+var selectedStyles  = [];
+var novatusRankOrder= [0,1,2,3,4,5,6,7];
+var currentScores   = {};
+var tensionScores   = {};
+var dragSrc         = null;
+
+/* ── Nav ── */
+function goTo(idx) {
+  document.querySelectorAll(".screen").forEach(function(s){ s.classList.remove("active"); });
+  document.getElementById("s"+idx).classList.add("active");
+  window.scrollTo(0,0);
+  if (idx===1) { buildValuesGrid(); buildStyleList(); }
+  if (idx===2) buildCurrentState();
+  if (idx===3) buildTensions();
+}
+
+/* ── Screen 0 ── */
+document.getElementById("beginBtn").addEventListener("click", function(){
+  var n = document.getElementById("nameInput").value.trim();
+  if(!n){ document.getElementById("nameMsg").style.display="block"; document.getElementById("nameInput").focus(); return; }
+  document.getElementById("nameMsg").style.display="none";
+  goTo(1);
+});
+document.getElementById("nameInput").addEventListener("input", function(){ document.getElementById("nameMsg").style.display="none"; });
+
+/* ── Screen 1: values ── */
+function buildValuesGrid(){
+  var grid = document.getElementById("valuesGrid");
+  grid.innerHTML = "";
+  PERSONAL_VALUES.forEach(function(v){
+    var c = document.createElement("div");
+    var isPicked = selectedValues.indexOf(v) > -1;
+    c.className = "chip" + (isPicked ? " picked-p" : "") + (!isPicked && selectedValues.length >= 5 ? " disabled" : "");
+    c.textContent = v;
+    c.addEventListener("click", function(){
+      var i = selectedValues.indexOf(v);
+      if(i > -1){ selectedValues.splice(i,1); }
+      else { if(selectedValues.length >= 5) return; selectedValues.push(v); }
+      document.getElementById("valCount").textContent = selectedValues.length;
+      document.getElementById("valMsg").style.display = "none";
+      buildValuesGrid();
+    });
+    grid.appendChild(c);
+  });
+  document.getElementById("valCount").textContent = selectedValues.length;
+}
+
+function buildStyleList(){
+  var list = document.getElementById("styleList");
+  list.innerHTML = "";
+  LEADERSHIP_STYLES.forEach(function(s){
+    var div = document.createElement("div");
+    var isPicked = selectedStyles.indexOf(s.id) > -1;
+    div.className = "stmt" + (isPicked ? " picked" : "");
+    div.innerHTML = "<div class='stmt-check'><svg viewBox='0 0 12 10'><polyline points='1,5 4,8 11,1'/></svg></div><div class='stmt-text'>"+s.text+"</div>";
+    div.addEventListener("click", function(){
+      var i = selectedStyles.indexOf(s.id);
+      if(i > -1){ selectedStyles.splice(i,1); } else { selectedStyles.push(s.id); }
+      document.getElementById("styleMsg").style.display = "none";
+      buildStyleList();
+    });
+    list.appendChild(div);
+  });
+}
+
+document.getElementById("s1Back").addEventListener("click", function(){ goTo(0); });
+document.getElementById("s1Next").addEventListener("click", function(){
+  if(selectedValues.length !== 5){ document.getElementById("valMsg").style.display="block"; return; }
+  if(selectedStyles.length === 0){ document.getElementById("styleMsg").style.display="block"; return; }
+  goTo(2);
+});
+
+/* ── Screen 2: current state ── */
+function buildCurrentState(){
+  var cont = document.getElementById("currentStateQs");
+  var html = "";
+  DIMS.forEach(function(d){
+    var sel = currentScores[d.id] || 0;
+    html += "<div class='q-card'>";
+    html += "<div class='dim-tag'>"+d.name+"</div>";
+    html += "<div class='q-text'>"+d.q+"</div>";
+    html += "<div class='freq-scale'>";
+    FREQ.forEach(function(f){
+      html += "<button type='button' class='freq-btn"+(sel===f.score?" sel":"")+"' data-dim='"+d.id+"' data-score='"+f.score+"'>";
+      html += "<div class='freq-dot'></div>";
+      html += "<span class='freq-label'>"+f.label+"</span>";
+      html += "<span class='freq-tag "+f.cls+"'>"+f.tag+"</span>";
+      html += "</button>";
+    });
+    html += "</div></div>";
+  });
+  cont.innerHTML = html;
+  cont.querySelectorAll(".freq-btn").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      currentScores[this.dataset.dim] = parseInt(this.dataset.score);
+      buildCurrentState();
+    });
+  });
+}
+document.getElementById("s2Back").addEventListener("click", function(){ goTo(1); });
+document.getElementById("s2Next").addEventListener("click", function(){ goTo(3); });
+
+/* ── Screen 3: tensions ── */
+function buildTensions(){
+  var cont = document.getElementById("tensionQs");
+  var html = "";
+  TENSIONS.forEach(function(t){
+    var sel = tensionScores[t.id] || 0;
+    html += "<div class='tension-card'>";
+    html += "<div class='q-text'>"+t.q+"</div>";
+    html += "<div class='tension-poles'>";
+    html += "<div class='pole pole-left'><div class='pole-label'>If left</div>"+t.low+"</div>";
+    html += "<div class='pole pole-right'><div class='pole-label'>If right</div>"+t.high+"</div>";
+    html += "</div>";
+    html += "<div class='agree-scale'>";
+    for(var n=1;n<=5;n++){
+      html += "<button type='button' class='agree-btn"+(sel===n?" sel":"")+"' data-tid='"+t.id+"' data-val='"+n+"'>";
+      html += "<span class='agree-num'>"+n+"</span>";
+      html += "<span class='agree-word'>"+AGREE_WORDS[n-1].replace("\n","<br>")+"</span>";
+      html += "</button>";
+    }
+    html += "</div>";
+    html += "<div class='agree-ends'><span>&#8592; left pole</span><span>right pole &#8594;</span></div>";
+    html += "</div>";
+  });
+  cont.innerHTML = html;
+  cont.querySelectorAll(".agree-btn").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      tensionScores[this.dataset.tid] = parseInt(this.dataset.val);
+      buildTensions();
+    });
+  });
+}
+document.getElementById("s3Back").addEventListener("click", function(){ goTo(2); });
+document.getElementById("s3Finish").addEventListener("click", function(){ showResults(); });
+
+/* ── Results ── */
+var VALUE_TO_DIM = {
+  "Accountability":"ownership","Integrity":"ownership","Discipline":"excellence",
+  "Excellence":"excellence","Ambition":"excellence","Courage":"builders",
+  "Creativity":"builders","Curiosity":"builders","Collaboration":"collab",
+  "Connection":"collab","Empathy":"human","Compassion":"human",
+  "Service":"human","Inclusion":"human","Trust":"flat","Fairness":"flat",
+  "Humility":"flat","Impact":"impact","Purpose":"purpose","Sustainability":"purpose",
+  "Growth":"collab","Resilience":"builders","Authenticity":"flat","Loyalty":"collab",
+  "Recognition":"human","Wisdom":"excellence","Boldness":"builders",
+  "Fun":"human","Freedom":"flat","Family":"human"
+};
+
+var STYLE_LABELS = {
+  ls_coach:"Coaching & developing",ls_drive:"Performance-driven",ls_vision:"Visionary",
+  ls_collab:"Collaborative",ls_owner:"Ownership-led",ls_builder:"Builder",
+  ls_care:"People-centred",ls_clarity:"Clarity & structure"
+};
+
+function showResults(){
+  var name = document.getElementById("nameInput").value.trim() || "Leader";
+  document.getElementById("resultsName").textContent = name + "\u2019s culture profile";
+
+  /* personal values */
+  document.getElementById("r-personalValues").innerHTML =
+    selectedValues.map(function(v){ return "<span class='pill pill-purple'>"+v+"</span>"; }).join("");
+
+  /* leadership style */
+  document.getElementById("r-leaderStyle").innerHTML =
+    selectedStyles.map(function(id){ return "<span class='pill pill-purple'>"+STYLE_LABELS[id]+"</span>"; }).join("");
+
+  /* compare: top 3 Novatus dims = first 3 in novatusRankOrder (we use DIMS order by default since no explicit Novatus rank in this version — use currentScores top 3) */
+  var dimScores = DIMS.map(function(d,i){ return {i:i,d:d,s:currentScores[d.id]||0}; });
+  var topNovatus = dimScores.slice().sort(function(a,b){ return b.s-a.s; }).slice(0,3).map(function(x){ return x.d; });
+  var topNovatusIds = topNovatus.map(function(d){ return d.id; });
+  var overlaps = selectedValues.filter(function(v){ return topNovatusIds.indexOf(VALUE_TO_DIM[v]) > -1; });
+
+  document.getElementById("r-comparePersonal").innerHTML =
+    selectedValues.map(function(v){
+      var isO = overlaps.indexOf(v) > -1;
+      return "<div class='compare-val'><div class='cdot "+(isO?"cdot-both":"cdot-p")+"'></div><span>"+v+"</span></div>";
+    }).join("");
+  document.getElementById("r-compareNovatus").innerHTML =
+    topNovatus.map(function(d){
+      return "<div class='compare-val'><div class='cdot cdot-g'></div><span>"+d.name+"</span></div>";
+    }).join("");
+
+  if(overlaps.length > 0){
+    document.getElementById("r-overlapText").textContent = "Values bridging both layers:";
+    document.getElementById("r-overlapPills").innerHTML = overlaps.map(function(v){ return "<span class='pill pill-overlap'>"+v+"</span>"; }).join("");
+  } else {
+    document.getElementById("r-overlapText").textContent = "No direct overlap detected. This gap is worth naming in the group conversation.";
+    document.getElementById("r-overlapPills").innerHTML = "";
+  }
+
+  /* bars */
+  var barsHtml = "";
+  DIMS.forEach(function(d,i){
+    var score = currentScores[d.id] || 0;
+    var pct = Math.round((score/5)*100);
+    var isTop = topNovatusIds.indexOf(d.id) > -1;
+    var color = (isTop && score > 0 && score <= 2) ? "#D85A30" : isTop ? "#1D9E75" : "#D5D3CC";
+    barsHtml += "<div class='bar-row'><div class='bar-label"+(isTop?" top":"")+"'>"+d.name+"</div><div class='bar-track'><div class='bar-fill' style='width:"+pct+"%;background:"+color+"'></div></div><div class='bar-val'>"+(score||"&mdash;")+"/5</div></div>";
+  });
+  document.getElementById("r-bars").innerHTML = barsHtml;
+
+  /* tension pills */
+  var tlabels = {t_scale:"Scaling culture",t_speed:"Speed vs alignment",t_saydogap:"Say-do consistency",t_psych:"Psychological safety",t_human:"Human leadership",t_recognition:"Recognition fairness"};
+  var concerns = Object.keys(tensionScores).filter(function(k){ return tensionScores[k]<=2; });
+  document.getElementById("r-tensions").innerHTML = concerns.length
+    ? concerns.map(function(k){ return "<span class='pill pill-amber'>"+tlabels[k]+"</span>"; }).join("")
+    : "<span style='font-size:13px;color:var(--muted)'>No critical tensions flagged</span>";
+
+  /* insight */
+  var psych   = tensionScores["t_psych"]    || 3;
+  var saydo   = tensionScores["t_saydogap"] || 3;
+  var scale   = tensionScores["t_scale"]    || 3;
+  var human   = tensionScores["t_human"]    || 3;
+  var humanS  = currentScores["human"]      || 0;
+  var worstGap = topNovatus.filter(function(d){ return (currentScores[d.id]||0) > 0 && (currentScores[d.id]||0) <= 2; });
+
+  var insight = "";
+  if(overlaps.length === 0){
+    insight = "There is no direct overlap between your personal values and the areas you rated strongest at Novatus. This is not a problem, but it is an important signal. Understanding this gap can help you lead with more intentionality, and it is worth naming honestly in the group conversation.";
+  } else if(psych <= 2 || human <= 2 || (humanS > 0 && humanS <= 2)){
+    insight = "You are identifying human leadership as a real gap. At Novatus, growth depends on people bringing their best. That only happens when leaders actively make space for the whole person. This offsite is an opportunity to agree on what human leadership looks like in practice, and hold each other to it.";
+  } else if(saydo <= 2){
+    insight = "You see a meaningful gap between the culture we describe and how it feels day-to-day. Given your personal values, authenticity and consistency matter to you. The most impactful output of this session may not be new value statements, but concrete behaviours the team commits to and can call out when they slip.";
+  } else if(scale <= 2){
+    insight = "You think we need more intentional structure as we scale. The informal culture that worked at 20 people needs deliberate design for 120+. Given the values you brought to this, you likely feel the Novatus character is at risk. This is one of the most important things to name and act on as a leadership team.";
+  } else if(worstGap.length > 0){
+    insight = "You rated " + worstGap[0].name + " as one of your top Novatus priorities but scored it low in practice. That gap is your clearest signal. Bring it into the room and pair it with your personal values to show why it matters to you personally, not just strategically.";
+  } else {
+    insight = "You see genuine alignment between your personal values and the Novatus culture you want to build. Your opportunity in this session is to move from implicit to explicit: translating what you believe into specific leadership commitments the whole team can hold each other to as we scale.";
+  }
+  document.getElementById("r-insight").textContent = insight;
+  goTo(4);
+}
+
+/* ── Restart ── */
+document.getElementById("restartBtn").addEventListener("click", function(){
+  selectedValues=[]; selectedStyles=[]; novatusRankOrder=[0,1,2,3,4,5,6,7]; currentScores={}; tensionScores={};
+  document.getElementById("nameInput").value="";
+  goTo(0);
+});
+
+/* ── Export results ── */
+document.getElementById("copyBtn").addEventListener("click", function(){
+  var name = document.getElementById("nameInput").value.trim() || "Leader";
+  var dimScores = DIMS.map(function(d){ return {i:DIMS.indexOf(d),d:d,s:currentScores[d.id]||0}; });
+  var topNovatus = dimScores.slice().sort(function(a,b){ return b.s-a.s; }).slice(0,3).map(function(x){ return x.d.id; });
+  var payload = {
+    v: 1,
+    name: name,
+    personalValues: selectedValues,
+    leaderStyles: selectedStyles,
+    currentScores: currentScores,
+    tensionScores: tensionScores,
+    topNovatusIds: topNovatus
+  };
+  var str = "NOVATUS_DIAG:" + btoa(JSON.stringify(payload));
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(str).then(function(){
+      document.getElementById("copyConfirm").style.display = "block";
+      setTimeout(function(){ document.getElementById("copyConfirm").style.display = "none"; }, 4000);
+    });
+  } else {
+    var ta = document.createElement("textarea");
+    ta.value = str;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); document.execCommand("copy");
+    document.body.removeChild(ta);
+    document.getElementById("copyConfirm").style.display = "block";
+    setTimeout(function(){ document.getElementById("copyConfirm").style.display = "none"; }, 4000);
+  }
+});
+</script>
+</body>
+</html>
